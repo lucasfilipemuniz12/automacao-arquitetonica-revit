@@ -46,9 +46,11 @@ public static class Diagnostics
         }
         var titleblocks = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_TitleBlocks)
             .WhereElementIsElementType().Cast<FamilySymbol>().ToList();
-        foreach (var format in new[] { "A1", "A0" })
-            findings.Add(new(titleblocks.Any(t => t.FamilyName == "ARQ Carimbo " + format) ? "ENCONTRADO" : "PENDENTE",
-                "Carimbo " + format, "Procura a família ARQ Carimbo " + format + "; não mede suas margens nesta versão."));
+        var calibration=TemplateCalibration.Read(doc);
+        var calibrated=TemplateCalibration.ResolveTitle(doc,calibration.Title);
+        findings.Add(new(titleblocks.Count==0?"PENDENTE":calibration.Title!=null&&calibrated==null?"CONFLITO":"ENCONTRADO",
+            "Carimbo",titleblocks.Count==0?"Carregue um carimbo do seu escritório.":calibration.Title!=null&&calibrated==null?
+            "Carimbo calibrado ausente; confira o perfil.":"Há carimbo carregado. Confira formato, rótulos e margens na prévia; não exige família chamada ARQ Carimbo."));
         foreach (var level in new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().OrderBy(x => x.Elevation))
             findings.Add(new("INFORMAÇÃO", "Nível", $"{level.Name}: {UnitUtils.ConvertFromInternalUnits(level.Elevation, UnitTypeId.Meters):0.###} m", level.UniqueId));
         var units = doc.GetUnits();
@@ -72,7 +74,7 @@ public static class Diagnostics
         var evidence = views.Select(v => new ViewEvidence(v.Name, v.UniqueId, v.ViewType.ToString(),
             LegalCatalog.Text(v, LegalCatalog.StageId), LegalCatalog.Text(v, LegalCatalog.FunctionId),
             v.Scale, v.GenLevel?.Name, (doc.GetElement(v.ViewTemplateId) as View)?.Name ?? "Sem preset")).ToList();
-        return new("ARQ_AUTOMACAO_V02 / legal / 0.1", DateTimeOffset.Now, doc.Application.VersionNumber + " / " + doc.Application.VersionBuild,
+        return new("VEBRAM / preparação do projeto / 0.5.29", DateTimeOffset.Now, doc.Application.VersionNumber + " / " + doc.Application.VersionBuild,
             doc.Title, doc.PathName, doc.IsWorkshared, findings, evidence);
 
         void CheckParameter(Guid guid, string name, BuiltInCategory[] categories)
