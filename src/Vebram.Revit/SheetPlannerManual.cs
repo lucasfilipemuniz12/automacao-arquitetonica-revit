@@ -43,7 +43,7 @@ public static partial class SheetPlanner
  }
 
  static void PlaceManualPages(Document doc,SheetPlan draft,List<ViewSheet> sheets,ViewSheet reference,
-  List<PlannerItem> items,Dictionary<long,ElementId> types,Dictionary<long,TitleZoneProfile> profiles,List<PlannerPage> pages)
+  List<PlannerItem> items,Dictionary<long,ElementId> types,Dictionary<long,TitleZoneProfile> profiles,List<PlannerPage> pages,TemplateProfile calibration,FamilySymbol? preferred)
  {
   var placed=draft.Pages.SelectMany(p=>p.Drawings).Select(d=>d.ViewId).Order().ToList();
   if(!placed.SequenceEqual(items.Select(i=>i.ViewId).Order()))
@@ -55,7 +55,7 @@ public static partial class SheetPlanner
    if(sheet==null)
    {
     if(!desired.IsNew)throw new InvalidOperationException("A folha "+key+" mudou desde a prévia. Calcule novamente.");
-    sheet=NewSheet(doc,reference,key);
+    sheet=NewSheet(doc,reference,key,calibration,preferred);
     sheets.Add(sheet);
    }
    var title=Title(doc,sheet)??throw new InvalidOperationException(sheet.SheetNumber+": folha sem carimbo.");

@@ -1,0 +1,182 @@
+{
+  "date": "2026-11-28",
+  "arithmetic": 48,
+  "sheetPacking": 2933,
+  "assemblySha256": "A418F3B933AFC9B9338D42327EFB9CB695801BE7025213CF7A505A33B4DC101C",
+  "native": {
+    "status": "ok",
+    "run_id": "007ccdeb95a9",
+    "decision": "rolled_back",
+    "result": {
+      "passed": 18,
+      "checks": [
+        "Invalid profile refused: 1",
+        "Invalid profile refused: 2",
+        "Invalid profile refused: 3",
+        "Invalid profile refused: 4",
+        "Invalid profile refused: 5",
+        "Invalid profile refused: 6",
+        "Invalid profile refused: 7",
+        "Profile JSON round trip",
+        "Explicit floor class overrides its name",
+        "Calibrated class measured: 60.99 m2",
+        "Stamp writes the mapped field on every LEG sheet",
+        "Chosen title block resolves by family and type",
+        "New sheet uses the calibrated title block",
+        "New sheet inherits the mapped per-sheet field",
+        "Saved UI profile restored: internal floor",
+        "Upper structural slab remains outside finish classes",
+        "Floor identity, type, level and area unchanged",
+        "No new Revit warnings"
+      ],
+      "warnings_before": 8,
+      "warnings_after": 8,
+      "profile": {
+        "Floors": {
+          "PISO INTERNO / cerâmica e contrapiso 5 cm": "interna"
+        },
+        "Title": {
+          "Family": "A1 métrico",
+          "Type": "A1 métrico"
+        },
+        "StampFields": {
+          "projetado": {
+            "Owner": "folha",
+            "Parameter": "builtin:-1007407"
+          }
+        }
+      },
+      "assembly_version": "0.5.28.0"
+    },
+    "changes": {
+      "added_count": 50,
+      "modified_count": 9,
+      "deleted_count": 17,
+      "by_category": {
+        "(no category)": 37,
+        "<Croqui>": 4,
+        "Cotas de croqui automáticas": 2,
+        "Folhas": 4,
+        "Itens de detalhe": 1,
+        "Notas de texto": 8,
+        "Tabelas": 1,
+        "Vistas": 2
+      },
+      "added_ids": [
+        392514,
+        392515,
+        392516,
+        392517,
+        392518,
+        392519,
+        392520,
+        392521,
+        392522,
+        392523,
+        392524,
+        392525,
+        392526,
+        392527,
+        392528,
+        392529,
+        392530,
+        392531,
+        392532,
+        392533
+      ],
+      "details": "Element names, classes and modified or deleted ids are in get_run(run_id)."
+    },
+    "engine": "cpython 3.12.3",
+    "elapsed_ms": 2809
+  },
+  "preview": {
+    "status": "ok",
+    "run_id": "ac5441bc25c7",
+    "decision": "rolled_back",
+    "result": {
+      "passed": 5,
+      "pages": [
+        {
+          "number": "LEG-01",
+          "new": false,
+          "title_type": 345529,
+          "views": 3
+        },
+        {
+          "number": "LEG-02",
+          "new": false,
+          "title_type": 344982,
+          "views": 6
+        },
+        {
+          "number": "LEG-03",
+          "new": false,
+          "title_type": 344982,
+          "views": 3
+        },
+        {
+          "number": "LEG-04",
+          "new": false,
+          "title_type": 344982,
+          "views": 4
+        },
+        {
+          "number": "LEG-05",
+          "new": true,
+          "title_type": 4428,
+          "views": 1
+        }
+      ],
+      "optimize": false,
+      "warnings": [
+        "As faixas de notas e quadros do carimbo escolhido não foram reconhecidas. Confira a área de desenhos na prévia.",
+        "LEG-05: Q04 — áreas dos ambientes não coube nas faixas laterais e foi mantido na área principal.",
+        "Plantas legais e áreas: grupo dividido em 2 folhas por falta de espaço, mantendo as escalas.",
+        "Folhas emitidas renumeradas em sequência; total 5. Referências vazias preservadas como RESERVA.",
+        "A combinação automática não manteve a folga entre as vistas com o carimbo calibrado. A prévia mantém as folhas separadas, com escalas preservadas. Confira a distribuição antes de aplicar."
+      ],
+      "applied": true
+    },
+    "changes": {
+      "added_count": 40,
+      "modified_count": 31,
+      "deleted_count": 25,
+      "by_category": {
+        "(no category)": 15,
+        "Blocos de margens e carimbo": 1,
+        "Elevações": 4,
+        "Folhas": 5,
+        "Gráficos da tabela": 4,
+        "Notas de texto": 8,
+        "Tabelas": 4,
+        "Viewports": 16,
+        "Vistas": 14
+      },
+      "added_ids": [
+        392738,
+        392739,
+        392740,
+        392742,
+        392743,
+        392744,
+        392745,
+        392746,
+        392747,
+        392749,
+        392750,
+        392751,
+        392752,
+        392753,
+        392754,
+        392755,
+        392756,
+        392757,
+        392758,
+        392759
+      ],
+      "details": "Element names, classes and modified or deleted ids are in get_run(run_id)."
+    },
+    "engine": "cpython 3.12.3",
+    "elapsed_ms": 53104
+  }
+}

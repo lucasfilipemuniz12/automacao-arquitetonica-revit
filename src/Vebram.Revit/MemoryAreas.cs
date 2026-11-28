@@ -17,6 +17,16 @@ public static class MemoryAreas
  static readonly AreaClass Interna=new("interna","Área interna",230,160,110),Externa=new("externa","Área externa",190,190,190),
   Garagem=new("garagem","Garagem coberta",205,150,190),Deck=new("deck","Deck",150,105,60),Piscina=new("piscina","Piscina",90,170,230),
   Impermeavel=new("impermeavel","Calçada e passeio (impermeável)",120,120,130),Permeavel=new("permeavel","Gramado (classe física)",120,190,100);
+ static readonly AreaClass[] FloorClasses=[Interna,Externa,Garagem,Deck,Piscina,Impermeavel,Permeavel];
+ internal static readonly IReadOnlyDictionary<string,string> CalibrationClasses=FloorClasses
+  .Select(c=>new KeyValuePair<string,string>(c.Key,c.Label))
+  .Append(new("estrutura","Laje estrutural / radier"))
+  .Append(new("ignorar","Fora da classificação")).ToDictionary(p=>p.Key,p=>p.Value);
+ internal static string SuggestFloorClass(string name)
+ {
+  var area=Classify(name,out bool structure);
+  return area?.Key??(structure?"estrutura":"");
+ }
  /// <summary>Short identifier shown in the legend and on the plan.</summary>
  static string ClassId(AreaClass c)=>c.Key switch{"interna"=>"A","externa"=>"E","garagem"=>"G","deck"=>"D","piscina"=>"P","impermeavel"=>"I","permeavel"=>"AP",_=>c.Key.ToUpperInvariant()};
  static string Normalize(string s)
@@ -122,14 +132,24 @@ public static class MemoryAreas
    // Hide only in this generated view: an adjacent teaching model must stay in the project.
    if(lot!=null)hiddenIds.AddRange(new FilteredElementCollector(doc).WhereElementIsNotElementType().Where(e=>!e.ViewSpecific&&e is not View&&e.Category?.CategoryType==CategoryType.Model&&e.CanBeHidden(view)&&!e.IsHidden(view)&&e.get_BoundingBox(null) is {} b&&!MemoryProjection.Intersects(b,lot)).Select(e=>e.Id));
    hiddenIds.AddRange(levelFloors.Except(floors).Where(f=>f.CanBeHidden(view)&&!f.IsHidden(view)).Select(f=>f.Id));
+   var calibration=TemplateCalibration.Read(doc);
    foreach(var floor in floors)
    {
     string typeName=doc.GetElement(floor.GetTypeId())?.Name??"(sem tipo)";
-    var cls=Classify(typeName,out bool hidden);
+    bool calibrated=calibration.Floors.TryGetValue(typeName,out var mapped);
+    bool hidden=false;
+    AreaClass? cls;
+    if(calibrated)
+    {
+     hidden=mapped=="estrutura";
+     if(mapped=="ignorar")continue;
+     cls=FloorClasses.FirstOrDefault(c=>c.Key==mapped);
+    }
+    else cls=Classify(typeName,out hidden);
     if(hidden){hiddenIds.Add(floor.Id);continue;}
     if(cls==null){unclassified.Add(typeName);continue;}
     // A floor that mostly lies under a garage room becomes its own class (sampled on a grid over its box).
-    if((cls==Externa||cls==Interna)&&garageRooms.Count>0&&floor.get_BoundingBox(null) is {} b)
+    if(!calibrated&&(cls==Externa||cls==Interna)&&garageRooms.Count>0&&floor.get_BoundingBox(null) is {} b)
     {
      int inGarage=0,inAny=0;
      for(int ix=1;ix<=6;ix++)for(int iy=1;iy<=6;iy++)
@@ -179,7 +199,7 @@ public static class MemoryAreas
     else warnings.Add("Lote não confirmado na Implantação: o terreno foi pintado como gramado, mas sua área não entra na legenda.");
    }
    if(terrain.Count>0)warnings.Add("Terreno em verde apenas para orientação visual. Sua geometria não foi medida nem classificada como permeável.");
-   if(totals.Count==0)warnings.Add("Nenhum piso deste nível tem classe reconhecida pelo nome do tipo (interno, externo, deck, piscina, calçada/passeio, gramado). A legenda fica sem áreas até os tipos serem nomeados ou classificados.");
+   if(totals.Count==0)warnings.Add("Nenhum piso deste nível entrou nas classes de acabamento. Confira Ferramentas > Calibrar template. Lajes estruturais ficam fora da soma; não é necessário renomear os tipos.");
    foreach(var name in unclassified.Order())warnings.Add("Tipo de piso sem classe: \""+name+"\" (mantido sem cor). Informe a classe para incluí-lo.");
    // Legend to the right of the building: swatch + class + area (summed from the same floors painted above).
    var boxes=floors.Select(f=>f.get_BoundingBox(null)).Where(b=>b!=null).ToList();
@@ -226,7 +246,7 @@ public static class MemoryAreas
     doc.Regenerate();y-=Math.Max(Paper(.008),legend.Last().get_BoundingBox(view) is {} lb?lb.Max.Y-lb.Min.Y+Paper(.003):0);sum+=pair.Value;items+=2;
    }
    Mark(TextNote.Create(doc,view.Id,new XYZ(x0,y-Paper(.002),z),"Área projetada dos pisos classificados — "+Number(sum)+" m²",new TextNoteOptions(LegalStyles.Text(doc,2.5,true).Id)));
-   Mark(TextNote.Create(doc,view.Id,new XYZ(x0,y-Paper(.010),z),Implantation.Feet(.10),"Pisos dentro do lote confirmado; projeções da mesma classe unidas. Lajes e acabamentos não são somados como áreas distintas. Classes por nome de tipo; critérios municipais não avaliados.\n"+balance,new TextNoteOptions(LegalStyles.Text(doc,2).Id)));
+   Mark(TextNote.Create(doc,view.Id,new XYZ(x0,y-Paper(.010),z),Implantation.Feet(.10),"Pisos dentro do lote confirmado; projeções da mesma classe unidas. Lajes e acabamentos não são somados como áreas distintas. Classes pelo perfil calibrado ou pelo nome do tipo; critérios municipais não avaliados.\n"+balance,new TextNoteOptions(LegalStyles.Text(doc,2).Id)));
    // Class letters on the plan itself (on the biggest floor of each class), same letters as in the legend.
    foreach(var pair in biggest)
     if(pair.Value.Floor.get_BoundingBox(null) is {} fb)

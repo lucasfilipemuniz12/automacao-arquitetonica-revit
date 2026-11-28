@@ -233,7 +233,7 @@ public sealed partial class PrepareWindow : Window
         {
             body.Children.Add(Label(field.Label));var box=new TextBox{Text=current.GetValueOrDefault(field.Key)??"",MinHeight=32,Padding=new Thickness(6),ToolTip=field.Help};boxes[field.Key]=box;body.Children.Add(box);
         }
-        body.Children.Add(new TextBlock{Text="Dados do projeto valem para todas as folhas. Os responsáveis valem só para as folhas legais (LEG). Os campos de revisão ficam como estão.",TextWrapping=TextWrapping.Wrap,Foreground=Brushes.SlateGray,Margin=new Thickness(0,10,0,10)});
+        body.Children.Add(new TextBlock{Text="Campos associados a Informações do projeto valem para todas as folhas. Campos associados à folha são preenchidos nas LEG. Você pode conferir as associações em Ferramentas > Calibrar template. Os campos de revisão ficam como estão.",TextWrapping=TextWrapping.Wrap,Foreground=Brushes.SlateGray,Margin=new Thickness(0,10,0,10)});
         var apply=new Button{Content="Gravar nos carimbos",Padding=new Thickness(15,8,15,8),HorizontalAlignment=HorizontalAlignment.Right};body.Children.Add(apply);
         apply.Click+=(_,_)=>{try{MessageBox.Show(dialog,StampData.Apply(doc,boxes.ToDictionary(p=>p.Key,p=>p.Value.Text)),"VEBRAM — dados do carimbo");dialog.DialogResult=true;}catch(Exception ex){MessageBox.Show(dialog,ex.Message);}};
         dialog.ShowDialog();

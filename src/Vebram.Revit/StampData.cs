@@ -24,13 +24,22 @@ public static class StampData
  static readonly string[] Placeholders={"A PREENCHER","Data de emissão","Status do projeto","Projetista"};
  static bool IsPlaceholder(string value)=>string.IsNullOrWhiteSpace(value)||Placeholders.Any(p=>string.Equals(p,value.Trim(),StringComparison.OrdinalIgnoreCase));
  public static List<ViewSheet> LegalSheetsOf(Document doc)=>new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().Where(LegalSheets.IsLegalSheet).OrderBy(s=>s.SheetNumber).ToList();
+ internal static bool IsProjectField(TemplateProfile profile,StampField field)=>
+  profile.StampFields.TryGetValue(field.Key,out var mapped)?mapped.Owner=="projeto":field.Project;
+ internal static Parameter? MappedParameter(Document doc,ViewSheet? sheet,TemplateProfile profile,StampField field)
+ {
+  Element? holder=IsProjectField(profile,field)?doc.ProjectInformation:sheet;
+  return profile.StampFields.TryGetValue(field.Key,out var mapped)?
+   TemplateCalibration.ResolveParameter(holder,mapped.Parameter):holder?.get_Parameter(field.Parameter);
+ }
  /// <summary>Current values for the form, with placeholders shown as empty.</summary>
  public static Dictionary<string,string> Read(Document doc)
  {
   var sheet=LegalSheetsOf(doc).FirstOrDefault();var result=new Dictionary<string,string>();
+  var profile=TemplateCalibration.Read(doc);
   foreach(var field in Fields)
   {
-   Element? holder=field.Project?doc.ProjectInformation:sheet;var value=holder?.get_Parameter(field.Parameter)?.AsString()??"";
+   var value=MappedParameter(doc,sheet,profile,field)?.AsString()??"";
    result[field.Key]=IsPlaceholder(value)?"":value;
   }
   return result;
@@ -43,18 +52,19 @@ public static class StampData
   using var tx=new Transaction(doc,"VEBRAM — dados do carimbo");tx.Start();
   try
   {
-   foreach(var field in Fields)
+   var profile=TemplateCalibration.Read(doc);
+  foreach(var field in Fields)
    {
     var text=values.GetValueOrDefault(field.Key)?.Trim()??"";if(text.Length==0)continue;
-    if(field.Project)
+    if(IsProjectField(profile,field))
     {
-     var parameter=doc.ProjectInformation.get_Parameter(field.Parameter);
+     var parameter=MappedParameter(doc,null,profile,field);
      if(parameter==null||parameter.IsReadOnly){skipped.Add(field.Label);continue;}
      if(parameter.AsString()!=text){parameter.Set(text);projectFields++;}
     }
     else foreach(var sheet in sheets)
     {
-     var parameter=sheet.get_Parameter(field.Parameter);
+     var parameter=MappedParameter(doc,sheet,profile,field);
      if(parameter==null||parameter.IsReadOnly){if(!skipped.Contains(field.Label))skipped.Add(field.Label);continue;}
      if(parameter.AsString()!=text){parameter.Set(text);sheetFields++;}
     }
@@ -63,6 +73,6 @@ public static class StampData
   }
   catch{if(tx.GetStatus()==TransactionStatus.Started)tx.RollBack();throw;}
   return $"{projectFields} campo(s) do projeto e {sheetFields} campo(s) em {sheets.Count} folha(s) legal(is) atualizados. Campos vazios não foram alterados."+
-   (skipped.Count>0?"\nNão foi possível gravar: "+string.Join(", ",skipped)+".":"")+"\nO carimbo mostra esses dados automaticamente; as folhas EX e PRE não foram alteradas.";
+   (skipped.Count>0?"\nNão foi possível gravar: "+string.Join(", ",skipped)+".":"")+"\nOs campos por folha foram aplicados às LEG. O carimbo exibe os campos associados aos rótulos da família.";
  }
 }

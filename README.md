@@ -6,6 +6,8 @@ Leia a [passagem para revisão no Claude](docs/PASSAGEM_CLAUDE.md), o [guia de c
 
 ## Estado atual
 
+- Versão 0.5.28: calibrador em **Projeto legal > Ferramentas > Calibrar template**, com classes de piso para a memória gráfica, seleção do carimbo de folhas novas e associação dos campos de texto do projeto/folha. Perfil salvo no RVT e importável/exportável em JSON. [Uso e limites](docs/CALIBRADOR_TEMPLATE.md).
+
 - Versão 0.5.27: revisão da geração gráfica, memória delimitada pelo lote com união de projeções, proteção da referência urbanística editada e numeração incluindo vistas ocultas. A demonstração didática do usuário é preservada e não define medidas construtivas padrão. [Código, critérios e limites](docs/REVISAO_GRAFICA_0527.md).
 
 - Versão 0.5.26: corrigidas a falha ao abrir quadros de esquadrias (zoom em tabela) e a prévia com otimização (dependências internas de folhas novas). Testada numa cópia da Casa Teste 01, com 20 verificações nativas e preservação da modelagem. [Diagnóstico e limites](docs/REVISAO_CASA_TESTE_0526.md).
