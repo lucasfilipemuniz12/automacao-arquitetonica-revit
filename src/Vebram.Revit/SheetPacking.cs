@@ -66,7 +66,8 @@ public static class SheetPacking
  {
   "situacao" or "urbanistico"=>1,
   "implantacao"=>profile=="r20"?3:1,
-  "planta-1" or "planta-2" or "areas" or "areas-descobertas" or "portas" or "janelas" or "memoria"=>2,
+  var plan when plan.StartsWith("planta-",StringComparison.Ordinal)=>2,
+  "areas" or "areas-descobertas" or "portas" or "janelas" or "memoria"=>2,
   "cobertura" or "corte-a" or "corte-b"=>3,
   _=>4
  };

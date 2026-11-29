@@ -22,7 +22,7 @@ public static class Diagnostics
         CheckParameter(LegalCatalog.FunctionId, "ARQ Funcao", [BuiltInCategory.OST_Views, BuiltInCategory.OST_Sheets]);
         CheckParameter(LegalCatalog.StageId, "ARQ Etapa", [BuiltInCategory.OST_Views, BuiltInCategory.OST_Sheets]);
         CheckParameter(LegalCatalog.StatusId, "ARQ Status", [BuiltInCategory.OST_Sheets]);
-        foreach (var item in LegalCatalog.Items)
+        foreach (var item in LegalCatalog.ItemsFor(doc))
         {
             var view = LegalCatalog.Reference(views, item);
             if (view == null)

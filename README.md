@@ -6,6 +6,8 @@ Leia a [passagem para revisão no Claude](docs/PASSAGEM_CLAUDE.md), o [guia de c
 
 ## Estado atual
 
+- Versão 0.5.30: preparação com referências adicionais por pavimento, cortes clonados sem estado antigo e referências identificadas mesmo após renomear. Regressão na cópia da casa e configuração de terceiro nível no projeto Autodesk concluídas. [Resultado, folhas e limites](docs/RESULTADO_PREPARACAO_0530.md).
+
 - Versão 0.5.29: **Preparar meu template**, com diagnóstico, escolha das fontes, criação das referências ausentes, carimbo e cotas; API comum para uso manual e por IA. Validada a preparação no template padrão Autodesk com 41 verificações e aplicação pela janela. [Resultado e pendências da retomada](docs/PREPARACAO_GUIADA_TEMPLATE.md).
 
 - Versão 0.5.28: calibrador em **Projeto legal > Ferramentas > Calibrar template**, com classes de piso para a memória gráfica, seleção do carimbo de folhas novas e associação dos campos de texto do projeto/folha. Perfil salvo no RVT e importável/exportável em JSON. [Uso e limites](docs/CALIBRADOR_TEMPLATE.md).

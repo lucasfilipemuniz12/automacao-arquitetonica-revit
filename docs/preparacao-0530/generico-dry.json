@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"status\":\"ok\",\"run_id\":\"89adf709e78a\",\"decision\":\"rolled_back\",\"result\":{\"passed\":14,\"checks\":[\"Fixture spacing comes from existing levels\",\"Wizard exposes additional floor slot\",\"Preview creates no view\",\"Additional plan resolves on its real level\",\"New plan name follows actual level\",\"Additional plan appears in dynamic catalogue\",\"Plant generator resolves third floor reference\",\"Repeated setup creates no duplicate\",\"Renamed output resolves by ownership, not name\",\"Unprepared third plan is reported rather than silently omitted\",\"Existing floor reference cannot be remapped silently\",\"Modeling source name preserved\",\"No building floor invented to pass test\",\"No Revit warnings introduced\"],\"fixture\":\"third-level metadata only, no building geometry\",\"source\":\"CLIENTE - pavimento adicional\",\"reference\":\"Entregavel renomeado pelo cliente\",\"level\":\"TESTE - terceiro pavimento\"},\"changes\":{\"added_count\":21,\"modified_count\":2,\"deleted_count\":0,\"by_category\":{\"(no category)\":11,\"Caminho do sol\":4,\"Eixo do plano de trabalho\":2,\"Níveis\":1,\"Viewports\":2,\"Vistas\":3},\"added_ids\":[210853,210854,210855,210856,210857,210858,210859,210860,210861,210862,210863,210864,210865,210866,210867,210868,210869,210870,210871,210872],\"details\":\"Element names, classes and modified or deleted ids are in get_run(run_id).\"},\"engine\":\"cpython 3.12.3\",\"elapsed_ms\":587}"
+    }
+  ],
+  "isError": false
+}

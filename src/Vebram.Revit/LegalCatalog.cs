@@ -45,6 +45,22 @@ public static class LegalCatalog
         (item.Role == "FACHADAS" && view.ViewType == ViewType.Section);
     public static List<View> Views(Document doc) => new FilteredElementCollector(doc).OfClass(typeof(View))
         .Cast<View>().Where(v => !v.IsTemplate && v.ViewType != ViewType.DrawingSheet).ToList();
+    public static bool IsPlanKey(string key)=>key.StartsWith("planta-",StringComparison.Ordinal)&&
+        int.TryParse(key[7..],out int n)&&n>0&&key=="planta-"+n;
+    public static Deliverable Item(string key)
+    {
+        var existing=Items.FirstOrDefault(i=>i.Key==key);
+        if(existing!=null)return existing;
+        if(IsPlanKey(key))return new(key,"Planta — referência "+key[7..],"LEGAL_PLANTA",ViewType.FloorPlan,"LEGAL - Planta baixa / Referência "+key[7..]);
+        throw new InvalidOperationException("Entregável desconhecido: "+key);
+    }
+    public static IReadOnlyList<Deliverable> ItemsFor(Document doc)
+    {
+        var extra=Views(doc).Select(v=>Ownership.Read(v)?.Key).OfType<string>()
+            .Where(k=>k.StartsWith("legal-v02/planta-",StringComparison.Ordinal)).Select(k=>k[10..])
+            .Where(IsPlanKey).Where(k=>!Items.Any(i=>i.Key==k)).Distinct().OrderBy(k=>int.Parse(k[7..])).Select(Item);
+        return Items.Concat(extra).ToList();
+    }
     public static View? Reference(IEnumerable<View> views, Deliverable item)
     {
         var candidates=views.ToList();
@@ -52,6 +68,14 @@ public static class LegalCatalog
         {
             var generated=candidates.FirstOrDefault(v=>Compatible(v,item)&&Same(v.Name,item.ReferenceName+" — VEBRAM"));
             if(generated!=null)return generated;
+        }
+        // Only setup reference slots have a unique ownership key. Memories share
+        // one generator key across floors; duplicated Q04 tables can share theirs.
+        if(IsPlanKey(item.Key)||item.Key is "cobertura" or "situacao" or "corte-a" or "corte-b")
+        {
+            var owned=candidates.Where(v=>Compatible(v,item)&&Ownership.Read(v)?.Key=="legal-v02/"+item.Key).ToList();
+            if(owned.Count>1)throw new InvalidOperationException(item.Label+": há referências VEBRAM repetidas. Confira as vistas antes de continuar.");
+            if(owned.Count==1)return owned[0];
         }
         return candidates.FirstOrDefault(v=>Compatible(v,item)&&Same(v.Name,item.ReferenceName));
     }

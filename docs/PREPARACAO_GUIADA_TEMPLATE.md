@@ -1,4 +1,6 @@
-# Preparação guiada — 0.5.29
+# Preparação guiada — 0.5.30
+
+Retomada concluída em 29/11: referências adicionais por pavimento, cortes e regressão na casa. Leia o [resultado 0.5.30 e seus limites](RESULTADO_PREPARACAO_0530.md). O histórico de 0.5.29 abaixo foi mantido para rastreabilidade.
 
 Abra **Projeto legal > Ferramentas > Preparar meu template** em uma cópia RVT local.
 
@@ -17,7 +19,7 @@ A janela chama exatamente os mesmos serviços públicos que uma integração pod
 - `ProjectSetup.Apply(Document, ProjectSetupRequest)` revalida e aplica numa única transação; uma falha reverte a preparação.
 - `ProjectSetup.Json(ProjectReadiness)` produz o relatório usado pela janela e pela IA.
 
-`ProjectSetupRequest` contém `Sources` (pares Key/SourceUniqueId), `AddParameters`, `CreateAreaSchedule`, `CreateUrbanisticView`, `TitleType`, `CreateFirstSheet`, `DimensionType` e `Scale`. Os identificadores são UniqueId do documento conectado. Chaves de fonte aceitas nesta etapa: planta-1, planta-2, cobertura, situacao, corte-a, corte-b. As escalas iniciais aceitas são 50, 100 e 200. A integração ainda precisa de uma conexão com o Revit, como pyRevit; a skill não cria essa conexão sozinha.
+`ProjectSetupRequest` contém `Sources` (pares Key/SourceUniqueId), `AddParameters`, `CreateAreaSchedule`, `CreateUrbanisticView`, `TitleType`, `CreateFirstSheet`, `DimensionType` e `Scale`. Os identificadores são UniqueId do documento conectado. Consulte `ProjectSetup.SourceKeys(doc)` para as chaves aceitas: planta-1, planta-2 e referências adicionais conforme os níveis disponíveis, além de cobertura, situacao, corte-a e corte-b. As escalas iniciais aceitas são 50, 100 e 200. A integração ainda precisa de uma conexão com o Revit, como pyRevit; a skill não cria essa conexão sozinha.
 
 A IA deve apresentar as escolhas ambíguas ao usuário. O serviço recusa função repetida, duas plantas para o mesmo pavimento, fontes de tipo incompatível, estilos inválidos, ausência de carimbo ao criar a primeira folha e conflitos nos parâmetros. Não cria ou corrige silenciosamente vínculos existentes incompatíveis. Não preenche regras municipais.
 
@@ -30,11 +32,11 @@ Projeto novo criado pela interface a partir de `Default_M_ENU.rte`, da Autodesk,
 - Depois, a preparação foi **aplicada pela janela manual** e o RVT foi salvo. Plantas originais Level 1/Level 2 mantidas, primeira LEG com A0 metric, parâmetros, quatro referências de plantas e bases de quadros criados. Zero avisos antes/depois; sem geometria de edificação criada.
 - A conferência final encontrou o RVT salvo, sem alterações pendentes. Relatório em `preparacao-guiada/validacao.json`.
 
-## Retomada e limites
+## Histórico da pausa em 0.5.29
 
 Trabalho encerrado em ponto seguro a pedido de Lucas por restar cerca de 9% da franquia. Versão 0.5.29 instalada em `D:\lucas\VEBRAM\Revit2026\current`. DLL SHA-256: `8D646FC1512D94138B6D943AC144574FF75EBB93672C06A5797D56F69FFB8D90`.
 
-Ainda não é uma promessa de compatibilidade universal:
+Pendências registradas naquela pausa, anteriores à retomada 0.5.30:
 
 - Esta etapa mantém duas referências de plantas legais. Ampliar para quantidade variável de pavimentos.
 - Cortes precisam de vistas-fonte existentes; o template padrão vazio não tem cortes, então eles ficaram corretamente pendentes. Conferir clonagem/preparação de cortes num projeto com geometria na retomada.

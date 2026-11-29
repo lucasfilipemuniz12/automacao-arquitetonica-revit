@@ -51,9 +51,9 @@ internal sealed class ProjectSetupWindow:Window
   var bind=new CheckBox{Content="Preparar os parâmetros de classificação necessários",IsChecked=true,Margin=new Thickness(0,5,0,10)};sources.Children.Add(bind);
   sources.Children.Add(Note("Escolha fontes apenas para as referências que faltam. Será criada uma cópia sem detalhamento da vista escolhida; suas anotações originais permanecem na fonte. Referências existentes são mantidas."));
   var sourceRows=new Dictionary<string,ComboBox>();var all=LegalCatalog.Views(doc);
-  foreach(var key in ProjectSetup.SourceKeys)
+  foreach(var key in ProjectSetup.SourceKeys(doc))
   {
-   var item=LegalCatalog.Items.First(i=>i.Key==key);
+   var item=LegalCatalog.Item(key);
    var choices=new List<Choice>{new("","Não criar / manter existente")};
    choices.AddRange(all.Where(v=>LegalCatalog.Compatible(v,item)&&v.GetPrimaryViewId()==ElementId.InvalidElementId&&v.CanViewBeDuplicated(ViewDuplicateOption.Duplicate))
     .OrderBy(v=>v.GenLevel?.Elevation??0).ThenBy(v=>v.Name).Select(v=>new Choice(v.UniqueId,v.Name+(v.GenLevel==null?"":" · "+v.GenLevel.Name))));
@@ -62,7 +62,7 @@ internal sealed class ProjectSetupWindow:Window
   }
   var areas=new CheckBox{Content="Criar a base do Q04 se estiver ausente (número, nome, área e nível dos ambientes)",IsChecked=true,Margin=new Thickness(0,12,0,6)};sources.Children.Add(areas);
   var urban=new CheckBox{Content="Criar a vista-base do quadro urbanístico se estiver ausente",IsChecked=true,Margin=new Thickness(0,5,0,6)};sources.Children.Add(urban);
-  sources.Children.Add(Note("Esta etapa não desenha a casa nem define lote ou legislação. Depois, use Preparar entregáveis para gerar os desenhos e confirmar os dados. Hoje as plantas legais têm duas referências de pavimento; projetos com mais pavimentos ainda exigem ampliação desse módulo."));
+  sources.Children.Add(Note("Escolha os pavimentos que deseja documentar; as referências adicionais acompanham os níveis do projeto. Esta etapa não desenha a casa nem define lote ou legislação. Depois, use Preparar entregáveis para gerar os desenhos e confirmar os dados."));
 
   styles.Children.Add(Note("O carimbo escolhido vale para folhas novas. Confira seus rótulos, margens e espaços na prévia do organizador. Você pode classificar os pisos e associar os campos no botão Pisos e carimbo."));
   var profile=TemplateCalibration.Read(doc);var preferred=TemplateCalibration.ResolveTitle(doc,profile.Title);

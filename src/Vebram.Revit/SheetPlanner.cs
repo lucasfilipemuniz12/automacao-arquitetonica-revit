@@ -16,7 +16,7 @@ public static partial class SheetPlanner
  public static List<PlannerItem> Items(Document doc)
  {
   var views=LegalCatalog.Views(doc);var placements=new FilteredElementCollector(doc).OfClass(typeof(Viewport)).Cast<Viewport>().ToList();var schedules=new FilteredElementCollector(doc).OfClass(typeof(ScheduleSheetInstance)).Cast<ScheduleSheetInstance>().ToList();var result=new List<PlannerItem>();
-  foreach(var entry in LegalCatalog.Items)
+  foreach(var entry in LegalCatalog.ItemsFor(doc))
   {
    var view=LegalCatalog.Reference(views,entry);if(view==null||!LegalCatalog.IsLegal(view)||result.Any(i=>i.ViewId==view.Id.Value))continue;
    if(entry.Key=="areas-descobertas"&&!new FilteredElementCollector(doc,view.Id).OfClass(typeof(SpatialElement)).OfType<Autodesk.Revit.DB.Architecture.Room>().Any(r=>r.Area>0))continue;
@@ -40,7 +40,7 @@ public static partial class SheetPlanner
  public static List<string> Unprepared(Document doc)
  {
   var views=LegalCatalog.Views(doc);var seen=new HashSet<long>();var result=new List<string>();bool facades=false;
-  foreach(var entry in LegalCatalog.Items)
+  foreach(var entry in LegalCatalog.ItemsFor(doc))
   {
    var view=LegalCatalog.Reference(views,entry);if(view==null||!LegalCatalog.IsLegal(view)||view is ViewSchedule||!seen.Add(view.Id.Value))continue;
    bool prepared=new FilteredElementCollector(doc,view.Id).WhereElementIsNotElementType().Any(e=>e.OwnerViewId==view.Id&&DrawingOwnership.IsAnnotation(e));

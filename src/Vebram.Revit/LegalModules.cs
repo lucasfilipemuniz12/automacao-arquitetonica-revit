@@ -31,8 +31,10 @@ public static class LegalModules
  internal static ViewPlan? PlanReference(Document doc,ElementId levelId)
  {
   var views=LegalCatalog.Views(doc);
-  return LegalCatalog.Items.Where(i=>i.Key is "planta-1" or "planta-2")
-   .Select(i=>LegalCatalog.Reference(views,i)).OfType<ViewPlan>().FirstOrDefault(p=>p.GenLevel.Id==levelId);
+  var matches=LegalCatalog.ItemsFor(doc).Where(i=>LegalCatalog.IsPlanKey(i.Key))
+   .Select(i=>LegalCatalog.Reference(views,i)).OfType<ViewPlan>().Where(p=>p.GenLevel.Id==levelId).ToList();
+  if(matches.Count>1)throw new InvalidOperationException("Há mais de uma referência de planta para este pavimento. Confira as referências antes de gerar.");
+  return matches.SingleOrDefault();
  }
  internal static string? PreviousPlanSource(ViewPlan? reference)=>reference==null?null:Read(reference)?.Source;
  public static ModuleResult Apply(Document doc,ModuleSelection request)
@@ -55,7 +57,7 @@ public static class LegalModules
   var roofs=new FilteredElementCollector(doc).OfClass(typeof(RoofBase)).Cast<Element>().Where(e=>e.get_BoundingBox(null) is { } b&&b.Max.X>=bounds.Min.X&&b.Min.X<=bounds.Max.X&&b.Max.Y>=bounds.Min.Y&&b.Min.Y<=bounds.Max.Y).ToList();
   var waters=RoofWaters.Read(doc,roofs);if(request.Key=="cobertura"&&waters.Count==0)throw new InvalidOperationException("Não há águas de cobertura modeladas sobre esse piso.");
   var item=request.Key=="cobertura"?LegalCatalog.Items.First(i=>i.Key=="cobertura"):
-   LegalCatalog.Items.Where(i=>i.Key is "planta-1" or "planta-2").FirstOrDefault(i=>LegalCatalog.Reference(LegalCatalog.Views(doc),i) is ViewPlan p&&p.GenLevel.Id==source.GenLevel.Id);
+   LegalCatalog.ItemsFor(doc).Where(i=>LegalCatalog.IsPlanKey(i.Key)).FirstOrDefault(i=>LegalCatalog.Reference(LegalCatalog.Views(doc),i) is ViewPlan p&&p.GenLevel.Id==source.GenLevel.Id);
   if(item==null)throw new InvalidOperationException("Não há referência de planta legal do V02 para esse nível.");
   var target=LegalCatalog.Reference(LegalCatalog.Views(doc),item) as ViewPlan;
   if(target==null)throw new InvalidOperationException("Vista legal de referência ausente. Crie o projeto a partir do V02.");
@@ -126,7 +128,7 @@ public static class LegalModules
   // (on the floor plan they show where each section cuts, which the legal set needs). Applied every time, so older presets are cleaned too.
   var hiddenMarks=item.Key=="cobertura"?new[]{BuiltInCategory.OST_Elev,BuiltInCategory.OST_Callouts,BuiltInCategory.OST_Sections}:new[]{BuiltInCategory.OST_Elev,BuiltInCategory.OST_Callouts};
   foreach(var mark in hiddenMarks){var markId=new ElementId(mark);if(preset.CanCategoryBeHidden(markId))preset.SetCategoryHidden(markId,true);}
-  if(item.Key is "planta-1" or "planta-2")
+  if(LegalCatalog.IsPlanKey(item.Key))
   {
    var separators=new ElementId(BuiltInCategory.OST_RoomSeparationLines);
    if(preset.CanCategoryBeHidden(separators))

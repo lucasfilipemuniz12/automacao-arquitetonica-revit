@@ -16,7 +16,16 @@ public sealed record SetupPreview(IReadOnlyList<string> Operations);
 /// rules, original-view names or source-view annotations are changed by setup.</summary>
 public static class ProjectSetup
 {
- public static readonly string[] SourceKeys=["planta-1","planta-2","cobertura","situacao","corte-a","corte-b"];
+ public static IReadOnlyList<string> SourceKeys(Document doc)
+ {
+  int count=LegalCatalog.Views(doc).OfType<ViewPlan>().Where(v=>v.ViewType==ViewType.FloorPlan&&v.GenLevel!=null).Select(v=>v.GenLevel.Id).Distinct().Count();
+  return Enumerable.Range(1,Math.Max(2,count)).Select(n=>"planta-"+n)
+   .Concat(LegalCatalog.ItemsFor(doc).Where(i=>LegalCatalog.IsPlanKey(i.Key)).Select(i=>i.Key)).Distinct()
+   .Concat(new[]{"cobertura","situacao","corte-a","corte-b"}).ToList();
+ }
+ static string TargetName(Deliverable item,View source)=>source is ViewPlan plan&&
+  (LegalCatalog.IsPlanKey(item.Key)||item.Key=="cobertura")?
+  (item.Key=="cobertura"?"LEGAL - Cobertura — ":"LEGAL - Planta baixa — ")+plan.GenLevel.Name:item.ReferenceName;
  static void Editable(Document doc)
  {
   if(doc.IsFamilyDocument||doc.IsReadOnly||doc.IsWorkshared||doc.PathName.EndsWith(".rte",StringComparison.OrdinalIgnoreCase))
@@ -30,10 +39,10 @@ public static class ProjectSetup
   Add("documento",editable?"pronto":"bloqueio","Arquivo de trabalho",editable?"Projeto local editável.":"Use uma cópia RVT local editável.","abrir_copia");
   if(doc.IsFamilyDocument)return new("vebram.project-readiness.v1",doc.Title,checks);
   foreach(var issue in ParameterSetup.Check(doc))Add(issue.Key,issue.State,issue.Title,issue.Detail,"parametros");
-  var views=LegalCatalog.Views(doc);
-  foreach(var key in SourceKeys)
+  var views=LegalCatalog.Views(doc);var sourceKeys=SourceKeys(doc);
+  foreach(var key in sourceKeys)
   {
-   var item=LegalCatalog.Items.First(i=>i.Key==key);var reference=LegalCatalog.Reference(views,item);
+   var item=LegalCatalog.Item(key);var reference=LegalCatalog.Reference(views,item);
    bool classified=reference!=null&&LegalCatalog.IsLegal(reference)&&LegalCatalog.HasRole(reference,item);
    Add(key,reference==null?"configurar":classified?"pronto":"conferir",item.Label,reference==null?
     "Escolha uma vista sua. O assistente criará uma cópia de referência, preservando a original.":
@@ -72,7 +81,7 @@ public static class ProjectSetup
   var candidates=new List<SetupCandidate>();
   foreach(var view in views.Where(v=>v is ViewPlan or ViewSection&&v.GetPrimaryViewId()==ElementId.InvalidElementId&&v.CanViewBeDuplicated(ViewDuplicateOption.Duplicate)))
   {
-   var keys=SourceKeys.Where(k=>LegalCatalog.Compatible(view,LegalCatalog.Items.First(i=>i.Key==k))).ToList();
+   var keys=sourceKeys.Where(k=>LegalCatalog.Compatible(view,LegalCatalog.Item(k))).ToList();
    if(keys.Count>0)candidates.Add(new(view.UniqueId,view.Name,view.ViewType.ToString(),view.GenLevel?.Name,keys));
   }
   candidates.AddRange(titles.Select(t=>new SetupCandidate(t.UniqueId,t.FamilyName+" · "+t.Name,"carimbo",null,["carimbo"])));
@@ -86,7 +95,8 @@ public static class ProjectSetup
  public static SetupPreview Preview(Document doc,ProjectSetupRequest request)
  {
   Editable(doc);
-  if(request.Sources==null||request.Sources.Any(s=>s==null||!SourceKeys.Contains(s.Key)||string.IsNullOrWhiteSpace(s.SourceUniqueId))||request.Sources.Select(s=>s.Key).Distinct().Count()!=request.Sources.Count)
+  var sourceKeys=SourceKeys(doc);
+  if(request.Sources==null||request.Sources.Any(s=>s==null||!sourceKeys.Contains(s.Key)||string.IsNullOrWhiteSpace(s.SourceUniqueId))||request.Sources.Select(s=>s.Key).Distinct().Count()!=request.Sources.Count)
    throw new InvalidOperationException("Confira as referências: função desconhecida ou repetida.");
   var operations=new List<string>();var all=LegalCatalog.Views(doc);
   var parameters=ParameterSetup.Check(doc);
@@ -98,7 +108,7 @@ public static class ProjectSetup
   var levels=new HashSet<ElementId>();
   foreach(var source in request.Sources)
   {
-   var item=LegalCatalog.Items.First(i=>i.Key==source.Key);
+   var item=LegalCatalog.Item(source.Key);
    var view=doc.GetElement(source.SourceUniqueId) as View;
    if(view==null||view.IsTemplate||!LegalCatalog.Compatible(view,item)||view.GetPrimaryViewId()!=ElementId.InvalidElementId||!view.CanViewBeDuplicated(ViewDuplicateOption.Duplicate))
     throw new InvalidOperationException(item.Label+": escolha uma vista independente compatível.");
@@ -107,7 +117,10 @@ public static class ProjectSetup
    var existing=LegalCatalog.Reference(all,item);
    if(existing is ViewPlan old&&view is ViewPlan input&&old.GenLevel.Id!=input.GenLevel.Id)
     throw new InvalidOperationException(item.Label+": a referência existente pertence a outro nível. Ela foi preservada; revise a migração.");
-   if(existing==null&&all.Any(v=>LegalCatalog.Same(v.Name,item.ReferenceName)))throw new InvalidOperationException("Nome ocupado por vista incompatível: "+item.ReferenceName);
+   if(LegalCatalog.IsPlanKey(source.Key)&&view is ViewPlan selected&&LegalCatalog.ItemsFor(doc).Where(i=>LegalCatalog.IsPlanKey(i.Key)&&i.Key!=source.Key)
+    .Select(i=>LegalCatalog.Reference(all,i)).OfType<ViewPlan>().Any(p=>p.GenLevel.Id==selected.GenLevel.Id))
+    throw new InvalidOperationException("Já há uma referência de planta para "+selected.GenLevel.Name+". Ela foi preservada; escolha outro pavimento.");
+   if(existing==null&&all.Any(v=>LegalCatalog.Same(v.Name,TargetName(item,view))))throw new InvalidOperationException("Nome ocupado por vista incompatível: "+TargetName(item,view));
    operations.Add(existing==null?"Criar referência de "+item.Label+" a partir de “"+view.Name+"”; original preservada.":"Manter a referência existente: "+existing.Name+".");
   }
   void NewReference(string key,bool selected,ViewFamily family)
@@ -141,11 +154,15 @@ public static class ProjectSetup
    if(request.AddParameters)ParameterSetup.Bind(doc);
    foreach(var input in request.Sources)
    {
-    var item=LegalCatalog.Items.First(i=>i.Key==input.Key);
+    var item=LegalCatalog.Item(input.Key);
     if(LegalCatalog.Reference(LegalCatalog.Views(doc),item)!=null)continue;
     var source=(View)doc.GetElement(input.SourceUniqueId);
     var copy=(View)doc.GetElement(source.Duplicate(ViewDuplicateOption.Duplicate));
-    copy.ViewTemplateId=ElementId.InvalidElementId;copy.Name=item.ReferenceName;
+    copy.ViewTemplateId=ElementId.InvalidElementId;copy.Name=TargetName(item,source);
+    // Duplicate can copy extensible storage even without detailing. Generated
+    // state belongs to the source's annotations, never to this clean reference.
+    foreach(var id in copy.GetEntitySchemaGuids().ToList())
+     if(Autodesk.Revit.DB.ExtensibleStorage.Schema.Lookup(id)?.SchemaName.StartsWith("Vebram",StringComparison.OrdinalIgnoreCase)==true)copy.DeleteEntity(Autodesk.Revit.DB.ExtensibleStorage.Schema.Lookup(id));
     Classify(copy,item.Role);Ownership.Write(copy,"legal-v02/"+item.Key,source.UniqueId);
    }
    if(request.CreateAreaSchedule&&LegalCatalog.Reference(LegalCatalog.Views(doc),LegalCatalog.Items.First(i=>i.Key=="areas"))==null)
