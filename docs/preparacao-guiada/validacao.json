@@ -1,0 +1,386 @@
+{
+  "date": "2026-11-28",
+  "version": "0.5.29",
+  "dryRun": {
+    "id": "6fc7d54ac38e",
+    "passed": 41,
+    "decision": "rolled_back"
+  },
+  "arithmetic": 48,
+  "sheetPacking": 2933,
+  "manualApplication": {
+    "status": "ok",
+    "run_id": "6f52db37aa5a",
+    "result": {
+      "report": {
+        "Schema": "vebram.project-readiness.v1",
+        "Document": "TESTE_PREPARACAO_GENERICO",
+        "Checks": [
+          {
+            "Key": "documento",
+            "State": "pronto",
+            "Title": "Arquivo de trabalho",
+            "Detail": "Projeto local editável.",
+            "Action": "abrir_copia"
+          },
+          {
+            "Key": "parametro/e77358af-9299-4c0d-9c8f-0d2443295a55",
+            "State": "pronto",
+            "Title": "ARQ Funcao",
+            "Detail": "Parâmetro de classificação disponível.",
+            "Action": "parametros"
+          },
+          {
+            "Key": "parametro/d3c5bf6c-c2ad-4cba-a6b6-c743ddcf3db3",
+            "State": "pronto",
+            "Title": "ARQ Etapa",
+            "Detail": "Parâmetro de classificação disponível.",
+            "Action": "parametros"
+          },
+          {
+            "Key": "parametro/d4fb1f37-ce6c-46a7-8628-88a5acb22078",
+            "State": "pronto",
+            "Title": "ARQ Status",
+            "Detail": "Parâmetro de classificação disponível.",
+            "Action": "parametros"
+          },
+          {
+            "Key": "planta-1",
+            "State": "pronto",
+            "Title": "Planta — nível 1",
+            "Detail": "Referência disponível: LEGAL - Planta baixa / Nível 1. A geração e o conteúdo ainda precisam ser conferidos.",
+            "Action": "referencias"
+          },
+          {
+            "Key": "planta-2",
+            "State": "pronto",
+            "Title": "Planta — nível 2",
+            "Detail": "Referência disponível: LEGAL - Planta baixa / Nível 2. A geração e o conteúdo ainda precisam ser conferidos.",
+            "Action": "referencias"
+          },
+          {
+            "Key": "cobertura",
+            "State": "pronto",
+            "Title": "Cobertura",
+            "Detail": "Referência disponível: LEGAL - Cobertura / Nível 3. A geração e o conteúdo ainda precisam ser conferidos.",
+            "Action": "referencias"
+          },
+          {
+            "Key": "situacao",
+            "State": "pronto",
+            "Title": "Situação",
+            "Detail": "Referência disponível: LEGAL - Situação. A geração e o conteúdo ainda precisam ser conferidos.",
+            "Action": "referencias"
+          },
+          {
+            "Key": "corte-a",
+            "State": "configurar",
+            "Title": "Corte A",
+            "Detail": "Escolha uma vista sua. O assistente criará uma cópia de referência, preservando a original.",
+            "Action": "referencias"
+          },
+          {
+            "Key": "corte-b",
+            "State": "configurar",
+            "Title": "Corte B",
+            "Detail": "Escolha uma vista sua. O assistente criará uma cópia de referência, preservando a original.",
+            "Action": "referencias"
+          },
+          {
+            "Key": "areas",
+            "State": "pronto",
+            "Title": "Q04 — áreas dos ambientes",
+            "Detail": "Base disponível; gere o entregável após configurar o projeto.",
+            "Action": "referencias"
+          },
+          {
+            "Key": "urbanistico",
+            "State": "pronto",
+            "Title": "Quadro urbanístico — preencher",
+            "Detail": "Base disponível; gere o entregável após configurar o projeto.",
+            "Action": "referencias"
+          },
+          {
+            "Key": "carimbo",
+            "State": "pronto",
+            "Title": "Carimbo",
+            "Detail": "A0 metric · A0 metric",
+            "Action": "carimbo"
+          },
+          {
+            "Key": "folha",
+            "State": "pronto",
+            "Title": "Folha de referência",
+            "Detail": "Há folha LEG com carimbo.",
+            "Action": "carimbo"
+          },
+          {
+            "Key": "cotas",
+            "State": "pronto",
+            "Title": "Estilo de cotas",
+            "Detail": "Estilo escolhido nas preferências.",
+            "Action": "preferencias"
+          },
+          {
+            "Key": "pisos",
+            "State": "configurar",
+            "Title": "Pisos do modelo",
+            "Detail": "Não há pisos modelados. Preparar o template não cria a casa.",
+            "Action": "modelagem"
+          },
+          {
+            "Key": "urbanismo",
+            "State": "conferir",
+            "Title": "Lote e legislação",
+            "Detail": "Cadastre o lote e informe um perfil municipal com as fontes. Limites ausentes ficam a verificar.",
+            "Action": "cadastro"
+          },
+          {
+            "Key": "geracao",
+            "State": "informacao",
+            "Title": "Próxima etapa",
+            "Detail": "Referências prontas não significam desenhos gerados ou aprovados. Fachadas e memória são criadas pelos próprios geradores; cortes exigem as fontes escolhidas.",
+            "Action": "preparar"
+          }
+        ],
+        "Candidates": [
+          {
+            "UniqueId": "73f525ee-154d-45bb-8ba8-d2ed135ea66e-00003311",
+            "Name": "Level 1",
+            "Kind": "FloorPlan",
+            "Level": "Level 1",
+            "Keys": [
+              "planta-1",
+              "planta-2",
+              "cobertura",
+              "situacao"
+            ]
+          },
+          {
+            "UniqueId": "73f525ee-154d-45bb-8ba8-d2ed135ea66e-00003e2b",
+            "Name": "Level 2",
+            "Kind": "FloorPlan",
+            "Level": "Level 2",
+            "Keys": [
+              "planta-1",
+              "planta-2",
+              "cobertura",
+              "situacao"
+            ]
+          },
+          {
+            "UniqueId": "73f525ee-154d-45bb-8ba8-d2ed135ea66e-00007259",
+            "Name": "Site",
+            "Kind": "FloorPlan",
+            "Level": "Level 1",
+            "Keys": [
+              "planta-1",
+              "planta-2",
+              "cobertura",
+              "situacao"
+            ]
+          },
+          {
+            "UniqueId": "342b7e12-e8c7-4a80-a5e3-9650e0c880d7-0003375f",
+            "Name": "LEGAL - Planta baixa / Nível 1",
+            "Kind": "FloorPlan",
+            "Level": "Level 1",
+            "Keys": [
+              "planta-1",
+              "planta-2",
+              "cobertura",
+              "situacao"
+            ]
+          },
+          {
+            "UniqueId": "342b7e12-e8c7-4a80-a5e3-9650e0c880d7-00033769",
+            "Name": "LEGAL - Planta baixa / Nível 2",
+            "Kind": "FloorPlan",
+            "Level": "Level 2",
+            "Keys": [
+              "planta-1",
+              "planta-2",
+              "cobertura",
+              "situacao"
+            ]
+          },
+          {
+            "UniqueId": "342b7e12-e8c7-4a80-a5e3-9650e0c880d7-00033773",
+            "Name": "LEGAL - Cobertura / Nível 3",
+            "Kind": "FloorPlan",
+            "Level": "Level 2",
+            "Keys": [
+              "planta-1",
+              "planta-2",
+              "cobertura",
+              "situacao"
+            ]
+          },
+          {
+            "UniqueId": "342b7e12-e8c7-4a80-a5e3-9650e0c880d7-0003377d",
+            "Name": "LEGAL - Situação",
+            "Kind": "FloorPlan",
+            "Level": "Level 1",
+            "Keys": [
+              "planta-1",
+              "planta-2",
+              "cobertura",
+              "situacao"
+            ]
+          },
+          {
+            "UniqueId": "dfc27e8b-5aa2-11d5-938e-0000863f27ad-00006e87",
+            "Name": "A0 metric · A0 metric",
+            "Kind": "carimbo",
+            "Level": null,
+            "Keys": [
+              "carimbo"
+            ]
+          },
+          {
+            "UniqueId": "933c4a06-93b8-11d3-80f8-00c04f8efc32-00000010",
+            "Name": "Linear - 3mm Arial · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "cb74be9d-0c49-4127-96a8-1de4e3dd00ba-00006019",
+            "Name": "Estilo de cota linear · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "cb74be9d-0c49-4127-96a8-1de4e3dd00ba-00006024",
+            "Name": "Estilo de cota linear · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "8c7472b7-100d-11d6-9d9f-00010235866b-00009bf0",
+            "Name": "Linear wCenter - 3mm Arial · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "73f525ee-154d-45bb-8ba8-d2ed135ea66e-0000afb3",
+            "Name": "Estilo de cota linear · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "096d3861-e77d-4527-901a-595612aae0ea-0000b932",
+            "Name": "Arc Length - 3mm Arial · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "e0b3a6d8-a215-4688-8705-6db1875061cc-00025144",
+            "Name": "Arc Length - 3mm Arial - Line Leader - Text Above · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "e0b3a6d8-a215-4688-8705-6db1875061cc-0002514c",
+            "Name": "Linear - 3mm Arial - Line Leader - Text Above · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "e0b3a6d8-a215-4688-8705-6db1875061cc-00025154",
+            "Name": "Linear wCenter - 3mm Arial - Line Leader - Text Above · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "e0b3a6d8-a215-4688-8705-6db1875061cc-0002515c",
+            "Name": "Arc Length - 3mm Arial - Line Leader - Inline Text · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "e0b3a6d8-a215-4688-8705-6db1875061cc-00025164",
+            "Name": "Linear - 3mm Arial - Line Leader - Inline Text · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          },
+          {
+            "UniqueId": "e0b3a6d8-a215-4688-8705-6db1875061cc-0002516c",
+            "Name": "Linear wCenter - 3mm Arial - Line Leader - Inline Text · mm",
+            "Kind": "cota",
+            "Level": null,
+            "Keys": [
+              "cotas"
+            ]
+          }
+        ]
+      },
+      "warnings": 0,
+      "modified": false,
+      "sheets": [
+        {
+          "number": "LEG-01",
+          "name": "Projeto legal"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Level 1",
+          "scale": 100,
+          "template": -1
+        },
+        {
+          "name": "Level 1",
+          "scale": 100,
+          "template": -1
+        },
+        {
+          "name": "Level 2",
+          "scale": 100,
+          "template": -1
+        },
+        {
+          "name": "Level 2",
+          "scale": 100,
+          "template": -1
+        }
+      ],
+      "style": "933c4a06-93b8-11d3-80f8-00c04f8efc32-00000010"
+    },
+    "engine": "cpython 3.12.3",
+    "elapsed_ms": 56
+  },
+  "pausedAtUserRequest": true
+}

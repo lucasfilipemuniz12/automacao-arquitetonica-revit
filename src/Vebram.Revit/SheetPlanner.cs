@@ -16,7 +16,7 @@ public static partial class SheetPlanner
  public static List<PlannerItem> Items(Document doc)
  {
   var views=LegalCatalog.Views(doc);var placements=new FilteredElementCollector(doc).OfClass(typeof(Viewport)).Cast<Viewport>().ToList();var schedules=new FilteredElementCollector(doc).OfClass(typeof(ScheduleSheetInstance)).Cast<ScheduleSheetInstance>().ToList();var result=new List<PlannerItem>();
-  foreach(var entry in LegalCatalog.Items)
+  foreach(var entry in LegalCatalog.ItemsFor(doc))
   {
    var view=LegalCatalog.Reference(views,entry);if(view==null||!LegalCatalog.IsLegal(view)||result.Any(i=>i.ViewId==view.Id.Value))continue;
    if(entry.Key=="areas-descobertas"&&!new FilteredElementCollector(doc,view.Id).OfClass(typeof(SpatialElement)).OfType<Autodesk.Revit.DB.Architecture.Room>().Any(r=>r.Area>0))continue;
@@ -40,7 +40,7 @@ public static partial class SheetPlanner
  public static List<string> Unprepared(Document doc)
  {
   var views=LegalCatalog.Views(doc);var seen=new HashSet<long>();var result=new List<string>();bool facades=false;
-  foreach(var entry in LegalCatalog.Items)
+  foreach(var entry in LegalCatalog.ItemsFor(doc))
   {
    var view=LegalCatalog.Reference(views,entry);if(view==null||!LegalCatalog.IsLegal(view)||view is ViewSchedule||!seen.Add(view.Id.Value))continue;
    bool prepared=new FilteredElementCollector(doc,view.Id).WhereElementIsNotElementType().Any(e=>e.OwnerViewId==view.Id&&DrawingOwnership.IsAnnotation(e));
@@ -94,7 +94,9 @@ public static partial class SheetPlanner
   var referenceType=Title(doc,reference)!.GetTypeId().Value;
   profiles[referenceType]=zoneProfile;
   stamps[referenceType]=stampProfile;
-  var requestedTypes=expected?.Pages.Select(p=>p.FormatSymbolId)??[];
+  var calibration=TemplateCalibration.Read(doc);
+  var preferred=TemplateCalibration.ResolveTitle(doc,calibration.Title);
+  var requestedTypes=(expected?.Pages.Select(p=>p.FormatSymbolId)??[]).Append(preferred?.Id.Value);
   foreach(var id in sheets.Select(s=>Title(doc,s)?.GetTypeId().Value).Concat(requestedTypes).OfType<long>().Distinct())
   {
    if(id==referenceType)continue;
@@ -105,6 +107,9 @@ public static partial class SheetPlanner
   var types=new Dictionary<long,ElementId>();var scales=items.Where(i=>!i.Schedule).ToDictionary(i=>i.ViewId,i=>((View)doc.GetElement(new ElementId(i.ViewId))).Scale);
   var pages=new List<PlannerPage>();var warnings=new List<string>();var initialNumbers=sheets.Select(s=>s.SheetNumber).ToHashSet();
   var newSheetDependencies=new Dictionary<long,HashSet<ElementId>>();
+  if(calibration.Title!=null&&preferred==null)warnings.Add("Carimbo calibrado não encontrado. Carregue a família no projeto para usar nas folhas novas.");
+  if(preferred!=null&&!profiles[preferred.Id.Value].Recognized)
+   warnings.Add("As faixas de notas e quadros do carimbo escolhido não foram reconhecidas. Confira a área de desenhos na prévia.");
   using var tx=new Transaction(doc,expected==null?"VEBRAM — calcular prévia (revertida)":"VEBRAM — distribuir folhas automaticamente");tx.Start();
   try
   {
@@ -131,7 +136,7 @@ public static partial class SheetPlanner
    doc.Regenerate();
    if(expected?.ManualLayout==true)
    {
-    PlaceManualPages(doc,expected,sheets,reference,items,types,profiles,pages);
+    PlaceManualPages(doc,expected,sheets,reference,items,types,profiles,pages,calibration,preferred);
     var spare=new List<string>();
     Renumber(doc,pages,sheets,spare,warnings,stampProfile,stamps);
     RefreshBounds(doc,pages);
@@ -140,7 +145,9 @@ public static partial class SheetPlanner
     return expected with{Pages=pages,Warnings=warnings,ReservedSheets=spare};
    }
    // Real native bounds include annotation and viewport titles, measured in a temporary sheet.
-   var measuring=NewSheet(doc,reference,"VEBRAM-TEMP-"+Guid.NewGuid().ToString("N"));var sizes=new Dictionary<long,PaperItem>();
+   // Keep the reference sheet as the measuring context. The preferred family is
+   // used when new issued sheets are needed, without replacing existing stamps.
+   var measuring=NewSheet(doc,reference,"VEBRAM-TEMP-"+Guid.NewGuid().ToString("N"),calibration,null);var sizes=new Dictionary<long,PaperItem>();
    foreach(var item in items)
    {
     var e=Place(doc,measuring,item,types);doc.Regenerate();var r=Bounds(e,measuring);sizes[item.ViewId]=new(item.ViewId,r.Right-r.Left,r.Top-r.Bottom);DeletePlacement(doc,e);
@@ -152,7 +159,7 @@ public static partial class SheetPlanner
    foreach(var grouping in items.GroupBy(i=>SheetPacking.PreferredSheet(i.Key,profile)).OrderBy(g=>g.Key))
    {
     int group=grouping.Key;var remaining=grouping.ToList();int groupPageCount=0;
-    ViewSheet GetSheet(int n){string number="LEG-"+n.ToString("00");var s=sheets.FirstOrDefault(s=>s.SheetNumber==number);if(s==null){s=NewSheet(doc,reference,number,newSheetDependencies);sheets.Add(s);}return s;}
+    ViewSheet GetSheet(int n){string number="LEG-"+n.ToString("00");var s=sheets.FirstOrDefault(s=>s.SheetNumber==number);if(s==null){s=NewSheet(doc,reference,number,calibration,preferred,newSheetDependencies);sheets.Add(s);}return s;}
     var target=GetSheet(group);
     while(remaining.Count>0)
     {
@@ -210,6 +217,17 @@ public static partial class SheetPlanner
    if(!Equivalent(expected,result))throw new InvalidOperationException("O projeto mudou desde a prévia. Gere uma nova prévia antes de aplicar.");
    if(tx.Commit()!=TransactionStatus.Committed)throw new InvalidOperationException("Distribuição revertida pelo Revit.");return result;
   }
+  catch(InvalidOperationException ex) when(expected==null&&optimize&&preferred!=null&&
+    ex.Message.StartsWith("Sobreposição detectada ao conferir ",StringComparison.Ordinal))
+  {
+   if(tx.GetStatus()==TransactionStatus.Started)tx.RollBack();
+   // Mixed title-block families can measure differently after consolidation.
+   // Recompute independently and keep every native bounds check. The returned
+   // plan records Optimize=false, so Apply reproduces exactly this fallback.
+   var fallback=Run(doc,profile,ids,false,null,scaleOverrides,moves);
+   fallback.Warnings.Add("A combinação automática não manteve a folga entre as vistas com o carimbo calibrado. A prévia mantém as folhas separadas, com escalas preservadas. Confira a distribuição antes de aplicar.");
+   return fallback;
+  }
   catch{if(tx.GetStatus()==TransactionStatus.Started)tx.RollBack();throw;}
  }
  static void ApplyPreviewScale(Document doc,View view,int scale,string label)
@@ -257,14 +275,14 @@ public static partial class SheetPlanner
  static bool Equivalent(SheetPlan a,SheetPlan b)=>a.Pages.Count==b.Pages.Count&&a.Pages.Zip(b.Pages).All(p=>p.First.Number==p.Second.Number&&p.First.Drawings.Count==p.Second.Drawings.Count&&p.First.Drawings.Zip(p.Second.Drawings).All(d=>d.First.ViewId==d.Second.ViewId&&d.First.Scale==d.Second.Scale&&Math.Abs(d.First.Rect.Left-d.Second.Rect.Left)<1e-6&&Math.Abs(d.First.Rect.Top-d.Second.Rect.Top)<1e-6&&Math.Abs(d.First.Rect.Right-d.Second.Rect.Right)<1e-6&&Math.Abs(d.First.Rect.Bottom-d.Second.Rect.Bottom)<1e-6));
  internal static FamilyInstance? TitleOf(Document doc,ViewSheet sheet)=>Title(doc,sheet);
  static FamilyInstance? Title(Document doc,ViewSheet sheet)=>new FilteredElementCollector(doc,sheet.Id).OfCategory(BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType().OfType<FamilyInstance>().FirstOrDefault();
- static ViewSheet NewSheet(Document doc,ViewSheet reference,string number,Dictionary<long,HashSet<ElementId>>? dependencies=null)
+ static ViewSheet NewSheet(Document doc,ViewSheet reference,string number,TemplateProfile calibration,FamilySymbol? preferred,Dictionary<long,HashSet<ElementId>>? dependencies=null)
  {
-  var title=Title(doc,reference)!;var sheet=ViewSheet.Create(doc,title.GetTypeId());sheet.SheetNumber=number;sheet.Name="Projeto legal — complementos";
+  var title=Title(doc,reference)!;var sheet=ViewSheet.Create(doc,preferred?.Id??title.GetTypeId());sheet.SheetNumber=number;sheet.Name="Projeto legal — complementos";
   foreach(var id in new[]{LegalCatalog.StageId,LegalCatalog.FunctionId,LegalCatalog.StatusId})if(sheet.get_Parameter(id) is {IsReadOnly:false} p)p.Set(LegalCatalog.Text(reference,id));
-  foreach(var field in StampData.Fields.Where(f=>!f.Project))
+  foreach(var field in StampData.Fields.Where(f=>!StampData.IsProjectField(calibration,f)))
   {
-   var value=Sheets(doc).Select(s=>s.get_Parameter(field.Parameter)?.AsString()).FirstOrDefault(v=>!string.IsNullOrWhiteSpace(v)&&v!="Projetista"&&v!="A PREENCHER");
-   if(value!=null&&sheet.get_Parameter(field.Parameter) is {IsReadOnly:false} target)target.Set(value);
+   var value=Sheets(doc).Select(s=>StampData.MappedParameter(doc,s,calibration,field)?.AsString()).FirstOrDefault(v=>!string.IsNullOrWhiteSpace(v)&&v!="Projetista"&&v!="A PREENCHER");
+   if(value!=null&&StampData.MappedParameter(doc,sheet,calibration,field) is {IsReadOnly:false} target)target.Set(value);
   }
   CopySheetCount(reference,sheet);var newTitle=new FilteredElementCollector(doc,sheet.Id).OfCategory(BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType().FirstOrDefault();if(newTitle!=null)CopySheetCount(title,newTitle);doc.Regenerate();
   // Revit creates internal sheet elements (including a sketch plane) that a

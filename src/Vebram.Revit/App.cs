@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 
@@ -43,7 +43,7 @@ public sealed class App : IExternalApplication
         var menu=(PulldownButton)deliverables.AddItem(new PulldownButtonData("Vebram_Ferramentas","Ferramentas"));
         menu.LargeImage=RibbonIcons.For("Preferencias");menu.Image=menu.LargeImage;
         void Tool(string text,Type type){var item=menu.AddPushButton(new PushButtonData("Vebram_Tool_"+buttonIndex++,text,assembly,type.FullName));item.AvailabilityClassName=typeof(ProjectAvailable).FullName;}
-        Tool("Configurar parâmetros do V02",typeof(ConfigureCommand));Tool("Diagnosticar projeto",typeof(DiagnoseCommand));Tool("Preferências legais",typeof(LegalPreferencesCommand));Tool("Demonstração do V02",typeof(DemoCommand));
+        Tool("Preparar meu template",typeof(ProjectSetupCommand));Tool("Parâmetros de classificação",typeof(ConfigureCommand));Tool("Diagnosticar projeto",typeof(DiagnoseCommand));Tool("Preferências legais",typeof(LegalPreferencesCommand));Tool("Calibrar template",typeof(TemplateCalibrationCommand));Tool("Demonstração do V02",typeof(DemoCommand));
     }
 
     void Add(RibbonPanel panel, string key, string label, Type command, string tooltip)

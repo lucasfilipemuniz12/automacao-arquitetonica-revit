@@ -29,6 +29,8 @@ public static class LegalSheetComposition
  {var r=LegalSheets.Rect(viewport,sheet)!.Value;double p=Implantation.Feet(.002);return new(r.Left-p,r.Bottom-p,r.Right+p,r.Top+p);}
  public static SheetCompositionResult Apply(Document doc)
  {
+  if(LegalCatalog.ItemsFor(doc).Count(i=>LegalCatalog.IsPlanKey(i.Key)&&LegalCatalog.Reference(LegalCatalog.Views(doc),i)!=null)>2)
+   throw new InvalidOperationException("Este arranjo legado do V02 não comporta todos os pavimentos. Use Organizar folhas para distribuir o conjunto completo.");
   if(doc.IsFamilyDocument||doc.IsReadOnly||doc.IsWorkshared||doc.PathName.EndsWith(".rte",StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Use um RVT local editável.");
   var sheets=new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().Where(LegalSheets.IsLegalSheet).OrderBy(s=>s.SheetNumber).ToList();
   if(!new[]{"LEG-01","LEG-02","LEG-03"}.All(n=>sheets.Any(s=>s.SheetNumber==n)))throw new InvalidOperationException("Prepare os entregáveis e as folhas LEG-01 a LEG-03 antes de revisar a composição.");

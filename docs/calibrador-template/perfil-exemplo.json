@@ -1,0 +1,15 @@
+{
+  "Floors": {
+    "PISO INTERNO / cer\u00E2mica e contrapiso 5 cm": "interna"
+  },
+  "Title": {
+    "Family": "A1 m\u00E9trico",
+    "Type": "A1 m\u00E9trico"
+  },
+  "StampFields": {
+    "projetado": {
+      "Owner": "folha",
+      "Parameter": "builtin:-1007407"
+    }
+  }
+}
